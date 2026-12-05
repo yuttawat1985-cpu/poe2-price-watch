@@ -12,33 +12,41 @@ jobs:
             -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
             -H "Accept: application/json" \
             -H "Referer: https://www.pathofexile.com/trade2/search/poe2/Standard" \
-            -H "Origin: https://www.pathofexile.com" \
             "https://www.pathofexile.com/api/trade2/data/items")
           echo "ITEMS_STATUS=$code"
-          head -c 200 body.json; echo
           test "$code" = "200"
 
-      - name: trade2 leagues
+      - name: trade2 data leagues
         run: |
           code=$(curl -s -o leagues.json -w "%{http_code}" \
             -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
             -H "Accept: application/json" \
             -H "Referer: https://www.pathofexile.com/trade2/search/poe2/Standard" \
-            "https://www.pathofexile.com/api/trade2/leagues")
+            "https://www.pathofexile.com/api/trade2/data/leagues")
           echo "LEAGUES_STATUS=$code"
           head -c 200 leagues.json; echo
           test "$code" = "200"
 
-      - name: trade2 search
+      - name: trade2 search + fetch
         run: |
           code=$(curl -s -o search.json -w "%{http_code}" \
             -X POST \
             -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
             -H "Content-Type: application/json" \
             -H "Referer: https://www.pathofexile.com/trade2/search/poe2/Standard" \
-            -H "Origin: https://www.pathofexile.com" \
             -d '{"query":{"status":{"option":"online"},"type":"Divine Orb"},"sort":{"price":"asc"}}' \
             "https://www.pathofexile.com/api/trade2/search/poe2/Standard")
           echo "SEARCH_STATUS=$code"
-          head -c 300 search.json; echo
+          head -c 200 search.json; echo
           test "$code" = "200"
+          ids=$(python3 -c "import json;d=json.load(open('search.json'));print(','.join(d.get('result',[])[:5]))")
+          echo "IDS=$ids"
+          test -n "$ids"
+          fcode=$(curl -s -o fetch.json -w "%{http_code}" \
+            -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+            -H "Accept: application/json" \
+            -H "Referer: https://www.pathofexile.com/trade2/search/poe2/Standard" \
+            "https://www.pathofexile.com/api/trade2/fetch/$ids?query=test")
+          echo "FETCH_STATUS=$fcode"
+          head -c 300 fetch.json; echo
+          test "$fcode" = "200"
