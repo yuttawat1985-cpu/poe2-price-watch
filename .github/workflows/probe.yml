@@ -1,0 +1,44 @@
+name: probe
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: trade2 data items
+        run: |
+          code=$(curl -s -o body.json -w "%{http_code}" \
+            -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+            -H "Accept: application/json" \
+            -H "Referer: https://www.pathofexile.com/trade2/search/poe2/Standard" \
+            -H "Origin: https://www.pathofexile.com" \
+            "https://www.pathofexile.com/api/trade2/data/items")
+          echo "ITEMS_STATUS=$code"
+          head -c 200 body.json; echo
+          test "$code" = "200"
+
+      - name: trade2 leagues
+        run: |
+          code=$(curl -s -o leagues.json -w "%{http_code}" \
+            -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+            -H "Accept: application/json" \
+            -H "Referer: https://www.pathofexile.com/trade2/search/poe2/Standard" \
+            "https://www.pathofexile.com/api/trade2/leagues")
+          echo "LEAGUES_STATUS=$code"
+          head -c 200 leagues.json; echo
+          test "$code" = "200"
+
+      - name: trade2 search
+        run: |
+          code=$(curl -s -o search.json -w "%{http_code}" \
+            -X POST \
+            -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+            -H "Content-Type: application/json" \
+            -H "Referer: https://www.pathofexile.com/trade2/search/poe2/Standard" \
+            -H "Origin: https://www.pathofexile.com" \
+            -d '{"query":{"status":{"option":"online"},"type":"Divine Orb"},"sort":{"price":"asc"}}' \
+            "https://www.pathofexile.com/api/trade2/search/poe2/Standard")
+          echo "SEARCH_STATUS=$code"
+          head -c 300 search.json; echo
+          test "$code" = "200"
