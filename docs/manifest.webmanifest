@@ -1,0 +1,22 @@
+{
+ "name": "PoE2 Price Watch",
+ "short_name": "PoE2 Watch",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#08070a",
+ "theme_color": "#0b0a08",
+ "lang": "th",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
