@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PoE2 Watch">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+<title>PoE2 Price Watch</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --gold:#c9a45f; --gold-2:#efd39a; --gold-dim:#8d7442;
+  --bg:#08070a; --panel:rgba(20,18,15,.88); --panel-2:rgba(28,25,20,.92);
+  --line:#332c20; --line-2:#4a3f2b; --text:#ece5d6; --muted:#9d9381; --muted-2:#6f6759;
+  --green:#84c98a; --red:#e07a6a; --blue:#8ab4d8;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Leelawadee UI","Noto Sans Thai",Roboto,system-ui,sans-serif;
+  color:var(--text); background:var(--bg); min-height:100vh;
+  background-image:linear-gradient(180deg,rgba(8,7,10,.78),rgba(8,7,10,.94) 42%,#08070a 100%),url('bg.jpg');
+  background-size:cover,cover; background-position:center top; background-attachment:fixed;
+}
+@media(max-width:640px){
+  body{background-image:linear-gradient(180deg,rgba(8,7,10,.72),rgba(8,7,10,.93) 36%,#08070a 100%),url('bg-mobile.jpg');background-attachment:scroll}
+}
+@media(max-width:480px){
+  .brand small{display:none!important}
+  .brand h1{font-size:15px}
+  .three{grid-template-columns:1fr 1fr}
+  .three input{grid-column:1/-1}
+  .stats .stat b{font-size:19px}
+  .wactions .btn{font-size:11px;padding:8px 6px}
+}
+a{color:var(--gold-2);text-decoration:none}
+button{font-family:inherit}
+.shell{max-width:1080px;margin:0 auto;padding:0 14px 112px}
+/* header */
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 12px;max-width:1080px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(8,7,10,.96),rgba(8,7,10,.72) 70%,rgba(8,7,10,0));
+  backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 20%,#3b2f1b,#17130d 70%);border:1px solid var(--line-2);
+  color:var(--gold-2);font-weight:800;font-size:13px;letter-spacing:.5px;
+  box-shadow:0 0 22px rgba(201,164,95,.16) inset}
+.brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:2px}
+.hspace{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+  border:1px solid var(--line-2);background:rgba(30,26,20,.7);font-size:11.5px;color:var(--gold-2);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.off{background:var(--red);box-shadow:0 0 8px var(--red)}
+.iconbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line-2);
+  background:rgba(30,26,20,.72);color:var(--gold-2);display:grid;place-items:center;cursor:pointer;flex:none}
+.iconbtn:active{transform:scale(.96)}
+.iconbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
+/* generic */
+h2.page{font-size:19px;margin:6px 4px 14px;font-weight:700}
+h2.page span{color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.muted{color:var(--muted)}
+.tiny{font-size:11px}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.grid{display:grid;gap:12px}
+@media(min-width:720px){.grid.watches{grid-template-columns:1fr 1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{padding:14px 14px 12px;border-radius:14px;background:linear-gradient(160deg,rgba(35,30,22,.92),rgba(18,16,13,.92));border:1px solid var(--line)}
+.stat b{display:block;font-size:22px;letter-spacing:.3px;color:var(--gold-2);font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:11px;display:block;margin-top:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:10px 14px;border-radius:11px;
+  border:1px solid var(--line-2);background:rgba(36,31,23,.85);color:var(--text);font-size:13px;cursor:pointer;font-weight:600}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(180deg,#d8b271,#b3893f);color:#241c0d;border-color:#e2c082;font-weight:800}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.danger{color:#f2b0a4;border-color:#5a322c;background:rgba(60,28,24,.5)}
+.btn.sm{padding:7px 10px;font-size:12px;border-radius:9px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(24,21,17,.8);color:var(--muted);font-size:12px;cursor:pointer;white-space:nowrap}
+.chip.on{color:#241c0d;background:linear-gradient(180deg,#d8b271,#b3893f);border-color:#e2c082;font-weight:700}
+.chipbar{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chipbar::-webkit-scrollbar{display:none}
+/* watch card */
+.watch{padding:14px}
+.wtop{display:flex;gap:11px;align-items:flex-start}
+.wicon{width:52px;height:52px;border-radius:12px;flex:none;border:1px solid var(--line);
+  background:radial-gradient(circle at 50% 35%,#2c2518,#100e0b);display:grid;place-items:center;overflow:hidden;position:relative}
+.wicon img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+.wicon .ph{font-size:18px;color:var(--gold-dim);font-weight:800}
+.wtitle{min-width:0;flex:1}
+.wtitle h3{margin:2px 0 3px;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wmeta{font-size:11.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 7px;border-radius:6px;background:rgba(201,164,95,.1);border:1px solid rgba(201,164,95,.22);color:var(--gold-2);font-size:10.5px}
+.tag.dim{background:rgba(255,255,255,.03);border-color:var(--line);color:var(--muted)}
+.switch{width:42px;height:24px;border-radius:999px;border:1px solid var(--line-2);background:#211d16;position:relative;cursor:pointer;flex:none}
+.switch i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#8f8472;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.switch.on{background:rgba(132,201,138,.22);border-color:#4b7a50}
+.switch.on i{left:20px;background:#dff3df}
+.priceline{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:13px 0 7px}
+.priceline .now{font-size:20px;font-weight:700;color:var(--gold-2);font-variant-numeric:tabular-nums;line-height:1.1}
+.priceline .now small{font-size:11px;color:var(--muted);font-weight:400;margin-left:4px}
+.priceline .goal{font-size:11.5px;color:var(--muted);text-align:right;line-height:1.4}
+.priceline .goal b{color:var(--text);font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:99px;background:#241f17;overflow:hidden;border:1px solid #2b2519}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8d7442,#e2c082);border-radius:99px;transition:width .4s}
+.bar.hit i{background:linear-gradient(90deg,#4c8a52,#84c98a)}
+.spark{margin:10px -2px 4px;display:block;width:100%;height:44px}
+.wstatus{font-size:11px;color:var(--muted-2);display:flex;justify-content:space-between;gap:8px;margin-top:2px}
+.wstatus .ok{color:var(--green)}
+.wstatus .err{color:var(--red)}
+.wactions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+.wactions .btn{flex:1}
+.badge-live{font-size:10px;padding:2px 6px;border-radius:5px;background:rgba(132,201,138,.14);color:var(--green);border:1px solid rgba(132,201,138,.3)}
+/* empty */
+.empty{padding:38px 20px;text-align:center}
+.empty .big{font-size:34px;color:var(--gold-dim);margin-bottom:8px}
+.empty h3{margin:0 0 6px;font-size:16px}
+.empty p{margin:0 auto 18px;max-width:340px;color:var(--muted);font-size:13px;line-height:1.6}
+/* forms */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin:0 2px 6px;font-weight:600}
+.input,select,textarea{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line-2);
+  background:#14110d;color:var(--text);font-size:14px;font-family:inherit;outline:none}
+.input:focus,select:focus{border-color:var(--gold-dim);box-shadow:0 0 0 3px rgba(201,164,95,.08)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1.4fr 1fr .9fr;gap:8px}
+.pickcard{display:flex;gap:11px;align-items:center;padding:11px;border-radius:12px;border:1px solid var(--line-2);
+  background:linear-gradient(160deg,rgba(46,39,27,.7),rgba(22,19,15,.7));margin-bottom:12px}
+.pickcard .wicon{width:44px;height:44px}
+.pickcard h4{margin:0;font-size:14px}
+.pickcard p{margin:3px 0 0;font-size:11px;color:var(--muted)}
+.results{max-height:260px;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line);border-radius:12px;background:#100e0b;margin-top:8px}
+.res{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer}
+.res:last-child{border-bottom:0}
+.res:hover{background:rgba(201,164,95,.06)}
+.res .nm{font-size:13px;line-height:1.25}
+.res .ct{margin-left:auto;font-size:10px;color:var(--muted-2)}
+.res .u{color:var(--gold-2)}
+details.adv{margin:2px 0 14px}
+details.adv summary{font-size:12px;color:var(--gold-2);cursor:pointer;padding:8px 2px}
+details.adv .body{padding:4px 0 0}
+/* history */
+.chartbox{padding:12px;margin-bottom:12px}
+.chartbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);padding:4px 4px 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kv div{padding:10px;border-radius:11px;background:rgba(29,25,19,.7);border:1px solid var(--line)}
+.kv b{display:block;font-size:16px;color:var(--gold-2);font-variant-numeric:tabular-nums}
+.kv small{font-size:10.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05)}
+th{color:var(--muted);font-weight:600;font-size:11px}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+/* alerts */
+.alertcard{padding:12px 13px;display:flex;gap:11px;align-items:flex-start;margin-bottom:9px;position:relative}
+.alertcard.unread{border-color:#5c4a2b;background:linear-gradient(160deg,rgba(45,37,23,.92),rgba(22,19,15,.92))}
+.alertcard.unread:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--gold)}
+.alertbody{flex:1;min-width:0}
+.alertbody h4{margin:1px 0 3px;font-size:13.5px;line-height:1.3}
+.alertbody .price{font-size:15px;color:var(--green);font-weight:700;font-variant-numeric:tabular-nums}
+.alertbody .price s{color:var(--muted-2);font-weight:400;font-size:11px;margin-left:6px}
+.alertbody .meta{font-size:11px;color:var(--muted);margin-top:4px;display:flex;gap:7px;flex-wrap:wrap}
+.alertacts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+/* settings */
+.setcard{padding:15px;margin-bottom:12px}
+.setcard h3{margin:0 0 12px;font-size:14px;color:var(--gold-2);display:flex;align-items:center;gap:7px}
+.setcard h3 svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
+.note{font-size:11.5px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+.rate-row{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-bottom:7px}
+.rate-row span{font-size:12px}
+.switchline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 10px}
+.switchline p{margin:0;font-size:13px}
+.switchline small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,rgba(8,7,10,.98),rgba(8,7,10,.86));
+  border-top:1px solid rgba(201,164,95,.14);backdrop-filter:blur(10px)}
+nav.tabs .inner{display:flex;width:100%;max-width:560px;justify-content:space-around}
+nav.tabs button{background:none;border:0;color:var(--muted-2);font-size:10.5px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;padding:5px 8px;border-radius:10px;cursor:pointer;min-width:56px;position:relative}
+nav.tabs button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7}
+nav.tabs button.on{color:var(--gold-2)}
+nav.tabs button.on:after{content:"";position:absolute;top:-8px;width:22px;height:2px;border-radius:2px;background:var(--gold)}
+nav.tabs .nb{position:absolute;top:1px;right:5px;min-width:15px;height:15px;border-radius:99px;background:#b3462f;color:#fff;
+  font-size:9px;display:grid;place-items:center;padding:0 4px;font-weight:700}
+/* misc */
+.apptoast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+  background:#221d15;border:1px solid var(--line-2);color:var(--text);padding:10px 16px;border-radius:11px;font-size:12.5px;z-index:60;
+  transition:.2s;max-width:90vw;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.apptoast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.banner{margin:0 0 12px;padding:10px 12px;border-radius:11px;border:1px solid #4b3a24;background:rgba(64,47,25,.55);
+  color:#e7cfa0;font-size:11.5px;line-height:1.5}
+.spin{animation:sp 1s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.footerline{text-align:center;color:var(--muted-2);font-size:10.5px;margin:18px 0 4px;line-height:1.7}
+/* mod filter */
+.modpick{display:flex;gap:6px;align-items:center;padding:8px 9px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(24,21,17,.65);margin-top:7px}
+.modpick .mt{flex:1;min-width:0;font-size:12px;line-height:1.35}
+.modpick .mt .tiny{display:block;margin-top:2px}
+.modpick input{width:66px;flex:none;padding:7px 7px;border-radius:8px;border:1px solid var(--line-2);
+  background:#14110d;color:var(--text);font-size:12px;font-family:inherit;outline:none}
+.modpick input:focus{border-color:var(--gold-dim)}
+.modpick .del{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid #5a322c;background:rgba(60,28,24,.4);
+  color:#f2b0a4;cursor:pointer;font-size:13px;line-height:1}
+.modtags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.modtags span{font-size:10.5px;padding:2px 7px;border-radius:6px;background:rgba(138,180,216,.1);
+  border:1px solid rgba(138,180,216,.25);color:#a9c6e2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="shim.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark">P2</div>
+    <div>
+      <h1>PoE2 Price Watch</h1>
+      <small id="brandSub">แจ้งเตือนราคาไอเทมจาก trade ทางการ</small>
+    </div>
+  </div>
+  <div class="hspace"></div>
+  <span class="pill"><span class="dot" id="liveDot"></span><span id="leaguePill">—</span></span>
+  <button class="iconbtn" id="refreshBtn" title="รีเฟรชข้อมูล">
+    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.3M21 3v6h-6"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <div id="app"></div>
+  <div class="footerline">ข้อมูลจาก trade2 ทางการ • ราคาอาจเปลี่ยนทุกวินาที<br>ระบบตรวจตามรอบที่ตั้งไว้ ไม่ใช่ realtime</div>
+</div>
+
+<nav class="tabs"><div class="inner" id="tabs"></div></nav>
+<div class="apptoast" id="appToast"></div>
+
+<script>
+const $ = (s,r=document)=>r.querySelector(s);
+const S = {
+  data:null, view:'dash', editing:null, pick:null,
+  itemQ:'', itemCat:'', results:[], searchTimer:null,
+  mods:[], modQ:'', modGroup:'explicit', modResults:null, modTimer:null,
+  modMode:'and', modMin:1, draft:null,
+  historyWatch:null, hours:168, history:null,
+  saveBusy:false, expandedAdv:false
+};
+
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function isStandalone(){return navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;}
+function iosTipWanted(){try{return IS_IOS&&!isStandalone()&&localStorage.getItem('p2w-ios-tip')!=='off';}catch(e){return false;}}
+function dismissIosTip(){try{localStorage.setItem('p2w-ios-tip','off');}catch(e){} const el=$('#iosTip'); if(el) el.remove();}
+
+/* Popular mods, using the trade site's pseudo stats so they sum all sources. */const MOD_PRESETS = [
+  {id:'pseudo.pseudo_total_life', th:'ชีวิตสูงสุด', text:'+# total maximum Life'},
+  {id:'pseudo.pseudo_total_mana', th:'มานาสูงสุด', text:'+# total maximum Mana'},
+  {id:'pseudo.pseudo_total_energy_shield', th:'เกราะพลังงาน', text:'+# total maximum Energy Shield'},
+  {id:'pseudo.pseudo_total_elemental_resistance', th:'ต้านธาตุรวม', text:'+#% total Elemental Resistance'},
+  {id:'pseudo.pseudo_total_fire_resistance', th:'ต้านไฟ', text:'+#% total to Fire Resistance'},
+  {id:'pseudo.pseudo_total_cold_resistance', th:'ต้านน้ำแข็ง', text:'+#% total to Cold Resistance'},
+  {id:'pseudo.pseudo_total_lightning_resistance', th:'ต้านสายฟ้า', text:'+#% total to Lightning Resistance'},
+  {id:'pseudo.pseudo_total_chaos_resistance', th:'ต้านเคออส', text:'+#% total to Chaos Resistance'},
+  {id:'pseudo.pseudo_total_strength', th:'Strength', text:'+# total to Strength'},
+  {id:'pseudo.pseudo_total_dexterity', th:'Dexterity', text:'+# total to Dexterity'},
+  {id:'pseudo.pseudo_total_intelligence', th:'Intelligence', text:'+# total to Intelligence'},
+  {id:'pseudo.pseudo_increased_movement_speed', th:'ความเร็วเคลื่อนที่', text:'#% increased Movement Speed'},
+  {id:'pseudo.pseudo_number_of_empty_prefix_mods', th:'Prefix ว่าง', text:'# Empty Prefix Modifiers'},
+  {id:'pseudo.pseudo_number_of_empty_suffix_mods', th:'Suffix ว่าง', text:'# Empty Suffix Modifiers'},
+  {id:'pseudo.pseudo_number_of_affix_mods', th:'จำนวน mod', text:'# Modifiers'}
+];
+
+const ICONS = {
+  dash:'<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/>',
+  add:'<path d="M12 5v14M5 12h14"/>',
+  chart:'<path d="M4 19V5M4 19h16"/><path d="m7 15 3.5-4 3 2.5L19 7"/>',
+  bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.5 21h3"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'
+};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(v){
+  if(v==null||isNaN(v)) return '—';
+  v=Number(v);
+  if(v>=1000) return v.toLocaleString('en-US',{maximumFractionDigits:0});
+  if(v>=100) return v.toLocaleString('en-US',{maximumFractionDigits:1});
+  if(v>=10) return (Math.round(v*10)/10).toFixed(v%1?1:0);
+  return (Math.round(v*100)/100).toFixed(2).replace(/\.?0+$/,'');
+}
+function curShort(id){
+  const c=(S.data?.currencies||[]).find(x=>x.id===id);
+  return c? c.name.replace(/ (Orb|of Kalandra)$/,'') : (id||'—');
+}
+function curThai(id){
+  const c=(S.data?.currencies||[]).find(x=>x.id===id);
+  return c? c.th : (id||'—');
+}
+function catName(id){
+  const c=(S.data?.categories||[]).find(x=>x.id===id);
+  return c? c.th : (id||'ไอเทม');
+}
+function modGroupName(id){
+  const g=String(id||'').split('.')[0];
+  const f=(S.data?.mod_groups||[]).find(x=>x.id===g);
+  return f? f.th : g;
+}
+function shortMod(text,n=44){
+  const s=String(text||'');
+  return s.length>n? s.slice(0,n-1)+'…' : s;
+}
+/* Keep the typed form values when the editor re-renders after a mod change. */
+function captureDraft(){
+  if(!$('#target')) return;
+  const g=id=>{const el=$('#'+id); return el?el.value:undefined};
+  S.draft={
+    target:g('target'), currency:g('currency'), interval:g('interval'),
+    league:g('league'), label:g('label'),
+    rarity:g('rarity')||'', ilvl_min:g('ilvl_min')||'', ilvl_max:g('ilvl_max')||'',
+    quality_min:g('quality_min')||'', corrupted:g('corrupted')||''
+  };
+}
+function relTime(iso){
+  if(!iso) return 'ยังไม่ตรวจ';
+  const t=new Date(iso).getTime(); if(isNaN(t)) return '—';
+  let s=Math.round((Date.now()-t)/1000);
+  if(s<0) s=0;
+  if(s<45) return 'เมื่อสักครู่';
+  if(s<3600) return Math.round(s/60)+' นาทีที่แล้ว';
+  if(s<86400) return Math.round(s/3600)+' ชม.ที่แล้ว';
+  return Math.round(s/86400)+' วันที่แล้ว';
+}
+function untilTime(ts){
+  if(!ts) return 'รอตรวจครั้งแรก';
+  let s=Math.round(ts-Date.now()/1000);
+  if(s<=0) return 'กำลังจะตรวจ';
+  if(s<60) return 'อีก '+s+' วินาที';
+  if(s<3600) return 'อีก '+Math.round(s/60)+' นาที';
+  return 'อีก '+Math.round(s/3600)+' ชม.';
+}
+function iconHTML(url,cls='wicon'){
+  if(url){
+    return `<div class="${cls}"><img src="/icon?u=${encodeURIComponent(url)}" alt="" loading="lazy" onerror="this.remove()"><span class="ph" style="position:absolute;z-index:-1">◆</span></div>`;
+  }
+  return `<div class="${cls}"><span class="ph">◆</span></div>`;
+}
+function toastMsg(msg){
+  const el=$('#appToast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2600);
+}
+async function api(path,opts={}){
+  return await cloudApi(path,opts||{});
+}
+async function load(quiet){
+  try{
+    S.data=await api('/api/state');
+    $('#leaguePill').textContent=S.data.settings.league||'—';
+    $('#liveDot').className='dot'+(S.data.errors?' off':'');
+    if(S.view!=='edit') render();
+  }catch(e){
+    if(!quiet) toastMsg('โหลดข้อมูลไม่สำเร็จ: '+e.message);
+  }
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  if(!S.data) return;
+  renderTabs();
+  const v=S.view;
+  if(v==='dash') renderDash();
+  else if(v==='edit') renderEditor();
+  else if(v==='history') renderHistory();
+  else if(v==='alerts') renderAlerts();
+  else if(v==='settings') renderSettings();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+function renderTabs(){
+  const tabs=[
+    ['dash','หน้าแรก',ICONS.dash],
+    ['edit','เพิ่ม',ICONS.add],
+    ['history','ราคา',ICONS.chart],
+    ['alerts','แจ้งเตือน',ICONS.bell],
+    ['settings','ตั้งค่า',ICONS.gear]
+  ];
+  const unread=S.data.unread||0;
+  $('#tabs').innerHTML=tabs.map(([id,label,ic])=>
+    `<button data-nav="${id}" class="${S.view===id||(S.view==='edit'&&id==='edit')?'on':''}">
+      <svg viewBox="0 0 24 24">${ic}</svg>${label}
+      ${id==='alerts'&&unread?`<span class="nb">${unread>9?'9+':unread}</span>`:''}
+    </button>`).join('');
+  document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.nav==='edit'){ S.editing=null; S.pick=null; S.itemQ=''; S.itemCat=''; S.results=[];
+      S.mods=[]; S.modQ=''; S.modResults=null; S.modMode='and'; S.modMin=1; S.draft=null; }
+    if(b.dataset.nav==='history'&&!S.historyWatch) S.historyWatch=S.data.watches[0]?.id||null;
+    S.view=b.dataset.nav; render();
+    if(S.view==='history') loadHistory();
+  });
+}
+
+function renderDash(){
+  const d=S.data, ws=d.watches;
+  const unread=d.unread||0;
+  const todayStart=new Date(); todayStart.setHours(0,0,0,0);
+  const todayAlerts=d.alerts.filter(a=>new Date(a.created).getTime()>=todayStart.getTime()).length;
+  const atTarget=ws.filter(w=>w.cheapest&&w.target&&w.cheapest.value<=w.target).length;
+  const err=d.errors?`<div class="banner">สถานะระบบ: ${esc(d.errors)}</div>`:'';
+  const iosTip=iosTipWanted()?`<div class="banner" id="iosTip" style="display:flex;gap:8px;align-items:flex-start">
+      <span style="flex:1">ติดตั้งเป็นแอปบน iPhone: แตะปุ่มแชร์ ⤴ แล้วเลือก “เพิ่มไปที่หน้าจอโฮม”</span>
+      <button class="btn sm ghost" onclick="dismissIosTip()">ซ่อน</button></div>`:'';
+  const head=`<h2 class="page">ภาพรวม<span>${ws.length} รายการที่เฝ้าดู</span></h2>
+    ${iosTip}
+    ${err}
+    <div class="stats">
+      <div class="stat"><b>${ws.filter(w=>w.enabled).length}</b><small>กำลังเฝ้าดู</small></div>
+      <div class="stat"><b>${atTarget}</b><small>ถึงราคาเป้าหมาย</small></div>
+      <div class="stat"><b>${todayAlerts}</b><small>แจ้งเตือนวันนี้</small></div>
+    </div>`;
+  if(!ws.length){
+    $('#app').innerHTML=head+`<div class="card empty">
+      <div class="big">◈</div>
+      <h3>ยังไม่มีรายการเฝ้าราคา</h3>
+      <p>เลือกหมวดไอเทม ตั้งราคาที่อยากได้ แล้วแอปจะตรวจ trade ให้ทุกช่วงเวลาที่กำหนด พร้อมแจ้งเตือนเมื่อเจอของถูกกว่าเป้า</p>
+      <button class="btn primary" data-go="edit">＋ เพิ่มรายการแรก</button>
+    </div>`;
+    $('[data-go="edit"]').onclick=()=>{S.view='edit';S.editing=null;S.pick=null;S.mods=[];S.modQ='';S.modResults=null;S.modMode='and';S.draft=null;render()};
+    return;
+  }
+  $('#app').innerHTML=head+`<div class="grid watches">${ws.map(watchCard).join('')}</div>`;
+  ws.forEach(w=>bindWatch(w));
+}
+
+function sparkline(points){
+  if(!points||points.length<2) return `<svg class="spark" viewBox="0 0 300 44" preserveAspectRatio="none">
+     <path d="M0 30 L300 30" stroke="#332c20" stroke-width="1" fill="none"/></svg>`;
+  const vals=points.map(p=>p.min);
+  const mn=Math.min(...vals), mx=Math.max(...vals);
+  const span=(mx-mn)||1;
+  const W=300,H=44,pad=4;
+  const xy=points.map((p,i)=>{
+    const x=pad+(W-pad*2)*i/(points.length-1);
+    const y=pad+(H-pad*2)*(1-(p.min-mn)/span);
+    return [x,y];
+  });
+  const d=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=`${d} L${xy[xy.length-1][0].toFixed(1)} ${H} L${xy[0][0].toFixed(1)} ${H} Z`;
+  const last=xy[xy.length-1];
+  return `<svg class="spark" viewBox="0 0 300 44" preserveAspectRatio="none">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a45f" stop-opacity=".28"/><stop offset="1" stop-color="#c9a45f" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#sg)"/>
+    <path d="${d}" fill="none" stroke="#d8b271" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.4" fill="#efd39a"/>
+  </svg>`;
+}
+
+function watchCard(w){
+  const pts=(S.data.spark&&S.data.spark[w.id])||null;
+  const cheap=w.cheapest&&w.cheapest.value!=null?w.cheapest.value:null;
+  const hit=cheap!=null&&w.target>0&&cheap<=w.target;
+  const pct=w.target>0&&cheap!=null?Math.max(3,Math.min(100,Math.round(w.target/cheap*100))):0;
+  const itemLink='https://poe2db.tw/us/'+encodeURIComponent((w.name||w.type||'').replace(/ /g,'_'));
+  const tradeLink=w.cheapest?.url||('https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(w.league||''));
+  return `<article class="card watch" data-w="${w.id}">
+    <div class="wtop">
+      ${iconHTML(w.icon)}
+      <div class="wtitle">
+        <h3><a href="${esc(itemLink)}" target="_blank" rel="noopener" style="color:inherit">${esc(w.label)}</a></h3>
+        <div class="wmeta"><span class="tag">${esc(catName(w.category))}</span>
+          <span class="tag dim">${esc(w.league||'')}</span>
+          ${w.mods?.length?`<span class="tag dim">${w.mods.length} mod</span>`:''}
+          ${hit?'<span class="badge-live">ถึงเป้าแล้ว</span>':''}
+        </div>
+        ${w.mods?.length?`<div class="modtags">${w.mods.slice(0,3).map(m=>`<span>${esc(shortMod(m.text))}</span>`).join('')}${w.mods.length>3?`<span>+${w.mods.length-3}</span>`:''}</div>`:''}
+      </div>
+      <button class="switch ${w.enabled?'on':''}" data-toggle="${w.id}" title="${w.enabled?'ปิด':'เปิด'}"><i></i></button>
+    </div>
+    <div class="priceline">
+      <div class="now">${cheap!=null?fmt(cheap):'—'}<small>${cheap!=null?esc(curShort(w.currency)):''}</small></div>
+      <div class="goal">เป้าหมาย ≤ <b>${fmt(w.target)} ${esc(curShort(w.currency))}</b><br>${esc(catName(w.category))}</div>
+    </div>
+    <div class="bar ${hit?'hit':''}"><i style="width:${pct}%"></i></div>
+    ${sparkline(pts)}
+    <div class="wstatus">
+      <span>${w.enabled?'ตรวจทุก '+w.interval_min+' นาที':'หยุดชั่วคราว'} • ${relTime(w.last_check)}</span>
+      <span class="${w.last_error?'err':'ok'}">${w.last_error?'ผิดพลาด':(w.enabled?untilTime(w.next_check):'')}</span>
+    </div>
+    <div class="wactions">
+      <button class="btn sm" data-check="${w.id}">ตรวจเลย</button>
+      <a class="btn sm" href="${esc(tradeLink)}" target="_blank" rel="noopener">เปิด trade</a>
+      <button class="btn sm" data-hist="${w.id}">ประวัติ</button>
+      <button class="btn sm ghost" data-edit="${w.id}">แก้ไข</button>
+    </div>
+  </article>`;
+}
+
+function bindWatch(w){
+  const root=document.querySelector(`[data-w="${w.id}"]`);
+  if(!root) return;
+  root.querySelector('[data-toggle]').onclick=async()=>{
+    await api('/api/watches/toggle',{method:'POST',body:JSON.stringify({id:w.id})});
+    load(true);
+  };
+  root.querySelector('[data-check]').onclick=async(ev)=>{
+    const b=ev.currentTarget; b.disabled=true; b.innerHTML='<span class="spin">◌</span> กำลังตรวจ';
+    try{
+      const r=await api('/api/watches/check',{method:'POST',body:JSON.stringify({id:w.id})});
+      toastMsg(r.hits?`พบของถูกกว่าเป้า ${r.hits} รายการ`:`ตรวจแล้ว พบ ${r.found} รายการ (ยังไม่ถึงเป้า)`);
+      await load(true);
+    }catch(e){ toastMsg(e.message); b.disabled=false; b.textContent='ตรวจเลย'; }
+  };
+  root.querySelector('[data-hist]').onclick=()=>{S.historyWatch=w.id;S.view='history';render();loadHistory();};
+  root.querySelector('[data-edit]').onclick=()=>{
+    S.editing=w; S.pick={cat:w.category,type:w.type,name:w.name,label:w.label};
+    S.mods=(w.mods||[]).map(m=>({id:m.id,text:m.text,min:m.min??'',max:m.max??''}));
+    S.modQ=''; S.modResults=null; S.modMode=w.mod_mode||'and'; S.modMin=w.mod_min||1; S.draft=null;
+    S.itemQ=''; S.itemCat=w.category||''; S.results=[]; S.view='edit'; render();
+  };
+}
+
+/* ---------------- editor ---------------- */
+function renderEditor(){
+  const editing=S.editing;
+  const d=S.data;
+  const dr=S.draft||{};
+  const cur=dr.currency||editing?.currency||'exalted';
+  const leagues=d.leagues.length?d.leagues:[d.settings.league];
+  const cats=d.categories.length?d.categories:[{id:'currency',th:'สกุลเงิน',count:0}];
+  const intervals=[5,10,15,30,60,120,240];
+  const f=Object.assign({}, editing?.filters||{});
+  if(S.draft){ ['rarity','ilvl_min','ilvl_max','quality_min','corrupted'].forEach(k=>{ f[k]=dr[k]||''; }); }
+  const targetVal=dr.target!==undefined?dr.target:(editing?editing.target:'');
+  const labelVal=dr.label!==undefined?dr.label:(editing?editing.label:'');
+  const leagueVal=dr.league||(editing?editing.league:d.settings.league);
+  const intervalVal=Number(dr.interval||(editing?editing.interval_min:d.settings.default_interval));
+  const pick=S.pick;
+  const mods=S.mods||[];
+  const mgroups=(d.mod_groups&&d.mod_groups.length)?d.mod_groups:[{id:'explicit',th:'Explicit',count:0}];
+  const modResults=(S.modResults||[]).map((e,i)=>`<div class="res" data-modpick="${i}">
+      <div class="nm">${esc(e.text)}</div>
+      <div class="ct">${esc(modGroupName(e.id))}</div>
+    </div>`).join('');
+  const modRows=mods.map((m,i)=>`<div class="modpick">
+      <div class="mt">${esc(m.text||m.id)}<span class="tiny muted">${esc(modGroupName(m.id))}</span></div>
+      <input type="number" step="any" inputmode="decimal" placeholder="min" data-modmin="${i}" value="${m.min!==undefined&&m.min!==''?esc(m.min):''}">
+      <input type="number" step="any" inputmode="decimal" placeholder="max" data-modmax="${i}" value="${m.max!==undefined&&m.max!==''?esc(m.max):''}">
+      <button class="del" data-moddel="${i}" title="ลบ mod นี้">✕</button>
+    </div>`).join('');
+  const chosen=pick?`<div class="pickcard">
+      ${iconHTML(editing?.icon||'')}
+      <div style="min-width:0"><h4>${esc(pick.label)}</h4>
+        <p>${esc(catName(pick.cat))}${pick.name?' • '+esc(pick.type):''}</p></div>
+      <button class="btn sm ghost" id="clearPick" style="margin-left:auto">เปลี่ยน</button>
+    </div>`:'';
+  const results=(S.results||[]).map((e,i)=>`<div class="res" data-pick="${i}">
+      <div class="nm">${e.name?`<span class="u">${esc(e.name)}</span> `:''}${esc(e.type)}</div>
+      <div class="ct">${esc(catName(e.cat))}</div>
+    </div>`).join('');
+  $('#app').innerHTML=`
+    <h2 class="page">${editing?'แก้ไขรายการ':'เพิ่มรายการเฝ้าราคา'}</h2>
+    <div class="card setcard">
+      <h3>1. เลือกไอเทม</h3>
+      ${chosen}
+      ${pick?'':`
+      <div class="chipbar">${cats.map(c=>`<button class="chip ${S.itemCat===c.id?'on':''}" data-cat="${c.id}">${esc(c.th)}</button>`).join('')}</div>
+      <input class="input" id="itemSearch" placeholder="ค้นหาไอเทม เช่น Divine Orb, Andvarius..." value="${esc(S.itemQ)}" autocomplete="off">
+      <div class="results" id="itemResults">${results||'<div class="res" style="cursor:default"><span class="muted tiny">พิมพ์ชื่อไอเทม หรือเลือกหมวดเพื่อดูรายการ</span></div>'}</div>
+      `}
+    </div>
+
+    <div class="card setcard">
+      <h3>2. mod ที่ต้องการ <span class="muted tiny" style="font-weight:400">ไม่บังคับ</span></h3>
+      <p class="note" style="margin:-4px 0 10px">ระบุ mod ที่ต้องมีในไอเทม (ใช้กับไอเทมที่มี mod) • เลือกจากปุ่มลัด หรือค้นหาแล้วกดเพิ่ม • เครื่องหมาย # คือค่าที่จะกรอง</p>
+      <div class="chipbar">${MOD_PRESETS.map(p=>`<button class="chip ${mods.some(m=>m.id===p.id)?'on':''}" data-modquick="${p.id}">${esc(p.th)}</button>`).join('')}</div>
+      <div class="chipbar" style="margin-top:2px">${mgroups.map(g=>`<button class="chip ${S.modGroup===g.id?'on':''}" data-modgroup="${g.id}">${esc(g.th)}${g.count?` <span class="tiny">${g.count}</span>`:''}</button>`).join('')}</div>
+      <input class="input" id="modSearch" placeholder="ค้นหา mod เช่น life, resistance, ความเร็ว..." value="${esc(S.modQ)}" autocomplete="off">
+      <div class="results" id="modResults" style="max-height:220px">${modResults||'<div class="res" style="cursor:default"><span class="muted tiny">พิมพ์คำค้นหา หรือเลือกหมวดเพื่อดูรายการ mod</span></div>'}</div>
+      <div id="modList">${modRows||''}</div>
+      ${mods.length?`<div class="two" style="margin-top:10px">
+        <div class="field" style="margin-bottom:0"><label>เงื่อนไข</label>
+          <select id="modMode">
+            <option value="and" ${S.modMode!=='count'?'selected':''}>ต้องมีครบทุก mod</option>
+            <option value="count" ${S.modMode==='count'?'selected':''}>ต้องมีอย่างน้อย</option>
+          </select></div>
+        <div class="field" id="modMinWrap" style="margin-bottom:0;${S.modMode==='count'?'':'display:none'}"><label>จำนวนขั้นต่ำ</label>
+          <input class="input" id="modMin" type="number" min="1" max="${mods.length}" value="${S.modMin||1}"></div>
+      </div>`:''}
+    </div>
+
+    <div class="card setcard">
+      <h3>3. ราคาและรอบตรวจ</h3>
+      <div class="field">
+        <label>ราคาสูงสุดที่ยอมซื้อ (อัตราที่ต้องการ)</label>
+        <div class="three">
+          <input class="input" id="target" type="number" min="0.01" step="any" inputmode="decimal" placeholder="เช่น 10" value="${esc(targetVal)}">
+          <select id="currency">${(d.currencies||[]).map(c=>`<option value="${c.id}" ${cur===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+          <select id="interval">${intervals.map(n=>`<option value="${n}" ${intervalVal===n?'selected':''}>${n} นาที</option>`).join('')}</select>
+        </div>
+        <p class="note">แจ้งเตือนเมื่อเจอราคา ≤ จำนวนนี้ • ตรวจถี่สุด 5 นาที (ข้อจำกัดของ trade API)
+        ${S.pick?.cat==='currency'?'<br>สำหรับสกุลเงิน ระบบเทียบราคาที่ผู้ขายลงประกาศ (อาจเป็นราคาทั้งกอง) กับเป้าหมายนี้':''}</p>
+      </div>
+      <div class="field">
+        <label>ลีก</label>
+        <select id="league">${leagues.map(l=>`<option ${leagueVal===l?'selected':''}>${esc(l)}</option>`).join('')}</select>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>ชื่อที่ใช้แสดง (ไม่บังคับ)</label>
+        <input class="input" id="label" placeholder="${pick?esc(pick.label):'เช่น ดิไวน์ถูก ๆ'}" value="${esc(labelVal)}">
+      </div>
+    </div>
+
+    <div class="card setcard">
+      <details class="adv" ${S.expandedAdv?'open':''}>
+        <summary>ตัวกรองเพิ่มเติม (ไม่บังคับ)</summary>
+        <div class="body">
+          <div class="field">
+            <label>ระดับความหายาก</label>
+            <select id="rarity">
+              <option value="">ทั้งหมด</option>
+              ${['normal','magic','rare','unique'].map(r=>`<option value="${r}" ${f.rarity===r?'selected':''}>${({normal:'Normal',magic:'Magic',rare:'Rare',unique:'Unique'})[r]}</option>`).join('')}
+            </select>
+          </div>
+          <div class="two">
+            <div class="field"><label>ilvl ต่ำสุด</label><input class="input" id="ilvl_min" type="number" min="1" max="100" value="${f.ilvl_min||''}" placeholder="—"></div>
+            <div class="field"><label>ilvl สูงสุด</label><input class="input" id="ilvl_max" type="number" min="1" max="100" value="${f.ilvl_max||''}" placeholder="—"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label>คุณภาพ (quality) ขั้นต่ำ</label><input class="input" id="quality_min" type="number" min="0" max="30" value="${f.quality_min||''}" placeholder="—"></div>
+            <div class="field"><label>Corrupted</label><select id="corrupted">
+              <option value="">ทั้งหมด</option><option value="true" ${f.corrupted==='true'?'selected':''}>Corrupted</option>
+              <option value="false" ${f.corrupted==='false'?'selected':''}>ไม่ Corrupted</option></select></div>
+          </div>
+        </div>
+      </details>
+      <button class="btn primary block" id="saveWatch" ${S.saveBusy?'disabled':''}>${editing?'บันทึกการแก้ไข':'เริ่มเฝ้าราคา'}</button>
+      ${editing?`<button class="btn danger block" id="delWatch" style="margin-top:8px">ลบรายการนี้</button>`:''}
+    </div>`;
+  bindEditor();
+}
+
+function bindEditor(){
+  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
+    S.itemCat=b.dataset.cat; S.itemQ=''; S.view='edit'; render(); loadItems();
+    setTimeout(()=>$('#itemSearch')?.focus(),50);
+  });
+  const si=$('#itemSearch');
+  if(si){
+    si.oninput=()=>{
+      S.itemQ=si.value;
+      clearTimeout(S.searchTimer);
+      S.searchTimer=setTimeout(loadItems,220);
+    };
+    loadItems();
+  }
+  document.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{
+    const e=S.results[Number(el.dataset.pick)];
+    if(!e) return;
+    captureDraft();
+    S.pick={cat:e.cat,type:e.type,name:e.name,label:e.label};
+    S.view='edit'; render();
+  });
+  const cp=$('#clearPick');
+  if(cp) cp.onclick=()=>{captureDraft();S.pick=null;S.view='edit';render();setTimeout(()=>$('#itemSearch')?.focus(),40)};
+
+  document.querySelectorAll('[data-modquick]').forEach(b=>b.onclick=()=>toggleMod(b.dataset.modquick));
+  document.querySelectorAll('[data-modgroup]').forEach(b=>b.onclick=()=>{
+    captureDraft(); S.modGroup=b.dataset.modgroup; S.modResults=null; render(); loadMods();
+  });
+  const ms=$('#modSearch');
+  if(ms){
+    ms.oninput=()=>{ S.modQ=ms.value; clearTimeout(S.modTimer); S.modTimer=setTimeout(loadMods,250); };
+    if(S.modResults===null) loadMods();
+  }
+  document.querySelectorAll('[data-modpick]').forEach(el=>el.onclick=()=>{
+    const e=(S.modResults||[])[Number(el.dataset.modpick)]; if(e) addMod(e);
+  });
+  document.querySelectorAll('[data-moddel]').forEach(b=>b.onclick=()=>{
+    captureDraft(); S.mods.splice(Number(b.dataset.moddel),1); render();
+  });
+  document.querySelectorAll('[data-modmin]').forEach(inp=>inp.oninput=()=>{
+    const m=S.mods[Number(inp.dataset.modmin)]; if(m) m.min=inp.value;
+  });
+  document.querySelectorAll('[data-modmax]').forEach(inp=>inp.oninput=()=>{
+    const m=S.mods[Number(inp.dataset.modmax)]; if(m) m.max=inp.value;
+  });
+  const mm=$('#modMode');
+  if(mm) mm.onchange=()=>{
+    S.modMode=mm.value;
+    const wrap=$('#modMinWrap'); if(wrap) wrap.style.display=mm.value==='count'?'':'none';
+  };
+  const mn=$('#modMin');
+  if(mn) mn.oninput=()=>{ S.modMin=mn.value; };
+
+  $('#saveWatch').onclick=async()=>{
+    if(!S.pick){ toastMsg('เลือกไอเทมก่อนครับ'); return; }
+    const target=parseFloat($('#target').value||'0');
+    if(!(target>0)){ toastMsg('กรอกราคาเป้าหมายมากกว่า 0'); $('#target').focus(); return; }
+    const body={
+      id:S.editing?.id,
+      label:($('#label').value||'').trim()||S.pick.label,
+      category:S.pick.cat, type:S.pick.type, name:S.pick.name||'',
+      target, currency:$('#currency').value,
+      interval_min:parseInt($('#interval').value,10),
+      league:$('#league').value, enabled:S.editing?S.editing.enabled:true,
+      filters:{
+        rarity:$('#rarity')?.value||'',
+        ilvl_min:$('#ilvl_min')?.value||'',
+        ilvl_max:$('#ilvl_max')?.value||'',
+        quality_min:$('#quality_min')?.value||'',
+        corrupted:$('#corrupted')?.value||''
+      },
+      mods:S.mods.map(m=>({id:m.id,text:m.text,min:m.min,max:m.max})),
+      mod_mode:S.modMode,
+      mod_min:S.modMin
+    };
+    S.saveBusy=true; $('#saveWatch').disabled=true;
+    try{
+      await api('/api/watches/save',{method:'POST',body:JSON.stringify(body)});
+      toastMsg(S.editing?'บันทึกแล้ว':'เพิ่มรายการแล้ว กำลังตรวจราคาครั้งแรก');
+      S.editing=null; S.pick=null; S.itemQ=''; S.results=[]; S.mods=[]; S.modQ=''; S.modResults=null; S.modMode='and'; S.draft=null; S.view='dash';
+      S.saveBusy=false; await load(true);
+      setTimeout(()=>load(true),3000); setTimeout(()=>load(true),9000);
+    }catch(e){ toastMsg(e.message); S.saveBusy=false; $('#saveWatch').disabled=false; }
+  };
+  const del=$('#delWatch');
+  if(del) del.onclick=async()=>{
+    if(!confirm('ลบรายการนี้พร้อมประวัติราคาและแจ้งเตือนทั้งหมด?')) return;
+    await api('/api/watches/delete',{method:'POST',body:JSON.stringify({id:S.editing.id})});
+    toastMsg('ลบแล้ว'); S.editing=null; S.pick=null; S.view='dash'; await load(true);
+  };
+}
+
+async function loadMods(){
+  const q=(S.modQ||'').trim();
+  const group=S.modGroup||'';
+  try{
+    const r=await api(`/api/stats?q=${encodeURIComponent(q)}&group=${encodeURIComponent(group)}&limit=80`);
+    S.modResults=r.mods||[];
+    const box=$('#modResults');
+    if(!box) return;
+    if(!S.modResults.length){
+      box.innerHTML=`<div class="res" style="cursor:default"><span class="muted tiny">ไม่พบ mod — ลองคำอื่น เช่น life, fire, critical</span></div>`;
+      return;
+    }
+    box.innerHTML=S.modResults.map((e,i)=>`<div class="res" data-modpick="${i}">
+      <div class="nm">${esc(e.text)}</div><div class="ct">${esc(modGroupName(e.id))}</div></div>`).join('');
+    box.querySelectorAll('[data-modpick]').forEach(el=>el.onclick=()=>{
+      const e=S.modResults[Number(el.dataset.modpick)]; if(e) addMod(e);
+    });
+  }catch(e){ /* keep old results */ }
+}
+
+function addMod(e){
+  if(!e||!e.id) return;
+  if(S.mods.some(m=>m.id===e.id)){ toastMsg('มี mod นี้อยู่แล้ว'); return; }
+  if(S.mods.length>=12){ toastMsg('ใส่ mod ได้สูงสุด 12 รายการ'); return; }
+  captureDraft();
+  S.mods.push({id:e.id,text:e.text||e.id,min:'',max:''});
+  S.modQ=''; S.modResults=null; render();
+}
+
+function toggleMod(id){
+  const i=S.mods.findIndex(m=>m.id===id);
+  if(i>=0){ captureDraft(); S.mods.splice(i,1); render(); return; }
+  const p=MOD_PRESETS.find(x=>x.id===id)||{id,text:id};
+  addMod(p);
+}
+
+async function loadItems(){
+  try{
+    const q=encodeURIComponent(S.itemQ||'');
+    const cat=encodeURIComponent(S.itemCat||'');
+    const r=await api(`/api/items?q=${q}&cat=${cat}`);
+    S.results=r.items||[];
+    const box=$('#itemResults');
+    if(!box) return;
+    if(!S.results.length){
+      box.innerHTML=`<div class="res" style="cursor:default"><span class="muted tiny">ไม่พบไอเทม — ลองพิมพ์คำอื่น หรือเลือกหมวดอื่น</span></div>`;
+      return;
+    }
+    box.innerHTML=S.results.map((e,i)=>`<div class="res" data-pick="${i}">
+      <div class="nm">${e.name?`<span class="u">${esc(e.name)}</span> `:''}${esc(e.type)}</div>
+      <div class="ct">${esc(catName(e.cat))}</div></div>`).join('');
+    box.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{
+      const e=S.results[Number(el.dataset.pick)];
+      captureDraft();
+      S.pick={cat:e.cat,type:e.type,name:e.name,label:e.label};
+      S.view='edit'; render();
+    });
+  }catch(e){ /* keep old results */ }
+}
+
+/* ---------------- history ---------------- */
+function renderHistory(){
+  const ws=S.data.watches;
+  if(!ws.length){
+    $('#app').innerHTML=`<h2 class="page">ประวัติราคา</h2><div class="card empty"><div class="big">▤</div>
+      <h3>ยังไม่มีประวัติ</h3><p>เพิ่มรายการเฝ้าราคาก่อน ระบบจะเก็บราคาต่ำสุดและค่ากลางทุกครั้งที่ตรวจ</p>
+      <button class="btn primary" data-go="edit">＋ เพิ่มรายการ</button></div>`;
+    $('[data-go="edit"]').onclick=()=>{S.view='edit';S.editing=null;S.pick=null;S.mods=[];S.modQ='';S.modResults=null;S.modMode='and';S.draft=null;render()};
+    return;
+  }
+  if(!S.historyWatch||!ws.some(w=>w.id===S.historyWatch)) S.historyWatch=ws[0].id;
+  const w=ws.find(x=>x.id===S.historyWatch);
+  const h=S.history;
+  const points=h?.points||[];
+  $('#app').innerHTML=`<h2 class="page">ประวัติราคา</h2>
+    <div class="card setcard">
+      <div class="row wrap" style="justify-content:space-between">
+        <div class="row">${iconHTML(w.icon)}<div><h3 style="margin:0 0 3px">${esc(w.label)}</h3>
+          <div class="tiny muted">${esc(catName(w.category))} • เป้า ≤ ${fmt(w.target)} ${esc(curShort(w.currency))}</div></div></div>
+        <div class="row" style="gap:8px">
+          <a class="btn sm" href="https://poe2db.tw/us/${encodeURIComponent((w.name||w.type||'').replace(/ /g,'_'))}" target="_blank" rel="noopener">ข้อมูลไอเทม</a>
+          <select id="histWatch" style="max-width:190px">${ws.map(x=>`<option value="${x.id}" ${x.id===S.historyWatch?'selected':''}>${esc(x.label)}</option>`).join('')}</select>
+        </div>
+      </div>
+    </div>
+    <div class="chipbar">
+      ${[[24,'24 ชม.'],[168,'7 วัน'],[720,'30 วัน']].map(([h,l])=>`<button class="chip ${S.hours===h?'on':''}" data-range="${h}">${l}</button>`).join('')}
+      <a class="chip" href="${esc(w.cheapest?.url||'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(w.league||''))}" target="_blank" rel="noopener">เปิดใน trade ↗</a>
+    </div>
+    <div class="card chartbox">
+      <div class="legend"><span><i style="background:#e2c082"></i>ราคาต่ำสุด</span><span><i style="background:#7d8fa8"></i>ค่ากลาง</span></div>
+      ${points.length>=2?chartSVG(points):`<div class="empty" style="padding:30px 8px"><div class="muted">ยังมีข้อมูลไม่พอสำหรับกราฟ — ต้องตรวจอย่างน้อย 2 ครั้ง</div></div>`}
+    </div>
+    ${histStats(points,w)}
+    ${points.length?`<div class="card setcard" style="padding:8px 10px">
+      <table><thead><tr><th>เวลา</th><th class="num">ต่ำสุด</th><th class="num">กลาง</th><th class="num">รายการ</th><th></th></tr></thead>
+      <tbody>${points.slice().reverse().slice(0,20).map(p=>`<tr>
+        <td class="muted">${new Date(p.t).toLocaleString('th-TH',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
+        <td class="num" style="color:var(--gold-2)">${fmt(p.min)}</td><td class="num">${fmt(p.med)}</td><td class="num">${p.count}</td>
+        <td>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">↗</a>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  $('#histWatch').onchange=()=>{S.historyWatch=$('#histWatch').value;S.history=null;render();loadHistory()};
+  document.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{S.hours=Number(b.dataset.range);S.history=null;render();loadHistory()});
+}
+
+function histStats(points,w){
+  if(!points.length) return '';
+  const mins=points.map(p=>p.min);
+  const low=Math.min(...mins), last=points[points.length-1];
+  return `<div class="kv">
+    <div><b>${fmt(low)}</b><small>ต่ำสุดใน ${S.hours===24?'24 ชม.':S.hours===168?'7 วัน':'30 วัน'}</small></div>
+    <div><b>${fmt(last.min)}</b><small>ต่ำสุดล่าสุด</small></div>
+    <div><b>${fmt(last.med)}</b><small>ค่ากลางล่าสุด</small></div>
+  </div>`;
+}
+
+function chartSVG(points){
+  const W=720,H=230,L=42,R=12,T=14,B=26;
+  const vals=[]; points.forEach(p=>{vals.push(p.min,p.med)});
+  let mn=Math.min(...vals), mx=Math.max(...vals);
+  if(mn===mx){mn*=0.95;mx*=1.05;}
+  const pad=(mx-mn)*0.12; mn-=pad; mx+=pad;
+  const t0=new Date(points[0].t).getTime(), t1=new Date(points[points.length-1].t).getTime();
+  const x=t=>L+(W-L-R)*((new Date(t).getTime()-t0)/((t1-t0)||1));
+  const y=v=>T+(H-T-B)*(1-(v-mn)/((mx-mn)||1));
+  const path=(key)=>points.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p[key]).toFixed(1)).join(' ');
+  const area=`${path('min')} L${x(points[points.length-1].t).toFixed(1)} ${H-B} L${L} ${H-B} Z`;
+  let grid='';
+  for(let i=0;i<4;i++){
+    const v=mn+(mx-mn)*i/3, yy=y(v);
+    grid+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#2b2519" stroke-width="1"/>
+      <text x="${L-6}" y="${yy+3.5}" fill="#7a7264" font-size="9.5" text-anchor="end">${fmt(v)}</text>`;
+  }
+  const d0=new Date(points[0].t), d1=new Date(points[points.length-1].t);
+  const f=dt=>dt.toLocaleString('th-TH',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a45f" stop-opacity=".22"/><stop offset="1" stop-color="#c9a45f" stop-opacity="0"/></linearGradient></defs>
+    ${grid}
+    <path d="${area}" fill="url(#cg)"/>
+    <path d="${path('med')}" fill="none" stroke="#7d8fa8" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="${path('min')}" fill="none" stroke="#e2c082" stroke-width="2"/>
+    <text x="${L}" y="${H-6}" fill="#7a7264" font-size="9.5">${f(d0)}</text>
+    <text x="${W-R}" y="${H-6}" fill="#7a7264" font-size="9.5" text-anchor="end">${f(d1)}</text>
+  </svg>`;
+}
+
+async function loadHistory(){
+  if(S.view!=='history') return;
+  if(!S.historyWatch) return;
+  try{
+    const r=await api(`/api/history?watch=${encodeURIComponent(S.historyWatch)}&hours=${S.hours}`);
+    S.history=r; if(S.view==='history') renderHistory();
+  }catch(e){ toastMsg('โหลดประวัติไม่สำเร็จ'); }
+}
+
+/* ---------------- alerts ---------------- */
+function renderAlerts(){
+  const alerts=S.data.alerts||[];
+  const unread=S.data.unread||0;
+  const list=alerts.map(a=>{
+    const search=a.search_url||'';
+    return `<article class="card alertcard ${a.read?'':'unread'}">
+      ${iconHTML(a.icon)}
+      <div class="alertbody">
+        <h4>${esc(a.item_name)}</h4>
+        <div class="price">${fmt(a.value)} ${esc(curShort(a.target_currency))}
+          <s>เป้า ${fmt(a.target)}</s></div>
+        <div class="meta"><span>${new Date(a.created).toLocaleString('th-TH',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span>
+          <span>• ${esc(a.account||'-')}</span>${a.indexed?`<span>• ลงขาย ${relTime(a.indexed)}</span>`:''}</div>
+        <div class="alertacts">
+          <a class="btn sm" href="${esc(search)}" target="_blank" rel="noopener">เปิด trade</a>
+          ${a.whisper?`<button class="btn sm" data-copy="${a.id}">คัดลอกข้อความ</button>`:''}
+          ${!a.read?`<button class="btn sm ghost" data-read="${a.id}">อ่านแล้ว</button>`:''}
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+  $('#app').innerHTML=`<h2 class="page">แจ้งเตือน<span>${alerts.length} รายการ</span></h2>
+    ${alerts.length?`<div class="row" style="margin-bottom:12px">
+      <button class="btn sm ghost" id="readAll" ${unread?'':'disabled'}>อ่านทั้งหมด</button>
+      <button class="btn sm ghost" id="clearAlerts">ล้างประวัติ</button>
+    </div>`:''}
+    ${alerts.length?list:`<div class="card empty"><div class="big">◉</div><h3>ยังไม่มีการแจ้งเตือน</h3>
+      <p>เมื่อมีคนลงขายไอเทมในราคาที่คุณตั้งไว้ ระบบจะแสดงที่นี่ พร้อมเด้งแจ้งเตือนบนคอม/มือถือ</p>
+      <button class="btn primary" data-go="edit">＋ เพิ่มรายการเฝ้าราคา</button></div>`}`;
+  const all=$('#readAll');
+  if(all) all.onclick=async()=>{ await api('/api/alerts/read',{method:'POST',body:JSON.stringify({all:true})}); load(true); };
+  const cl=$('#clearAlerts');
+  if(cl) cl.onclick=async()=>{
+    if(!confirm('ล้างประวัติแจ้งเตือนทั้งหมด? (รายการเฝ้าราคายังอยู่)')) return;
+    await api('/api/alerts/clear',{method:'POST',body:'{}'}); toastMsg('ล้างแล้ว'); load(true);
+  };
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+    const a=alerts.find(x=>x.id===b.dataset.copy);
+    try{ await navigator.clipboard.writeText(a.whisper||''); toastMsg('คัดลอกข้อความแล้ว — วางในแชทเกมได้เลย'); }
+    catch(e){ toastMsg('คัดลอกไม่สำเร็จ'); }
+  });
+  document.querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{
+    await api('/api/alerts/read',{method:'POST',body:JSON.stringify({ids:[b.dataset.read]})}); load(true);
+  });
+  const go=$('[data-go="edit"]');
+  if(go) go.onclick=()=>{S.view='edit';S.editing=null;S.pick=null;S.mods=[];S.modQ='';S.modResults=null;S.modMode='and';S.draft=null;render()};
+}
+
+/* ---------------- settings ---------------- */
+function renderSettings(){
+  const s=S.data.settings, d=S.data;
+  const rates=d.rates||{};
+  const rateList=(d.currencies||[]).slice(0,7);
+  $('#app').innerHTML=`<h2 class="page">ตั้งค่าทั่วไป</h2>
+    <div class="card setcard">
+      <h3>${svg('gear')} ลีกและรอบตรวจ</h3>
+      <div class="field"><label>ลีกเริ่มต้น</label>
+        <select id="sLeague">${(d.leagues||[]).map(l=>`<option ${s.league===l?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+      <div class="two">
+        <div class="field" style="margin-bottom:0"><label>รอบตรวจเริ่มต้น (นาที)</label>
+          <select id="sInterval">${[5,10,15,30,60,120].map(n=>`<option value="${n}" ${Number(s.default_interval)===n?'selected':''}>${n} นาที</option>`).join('')}</select></div>
+        <div class="field" style="margin-bottom:0"><label>ตัดประกาศเก่ากว่า (ชม.)</label>
+          <input class="input" id="sAge" type="number" min="1" max="720" value="${s.max_age_hours||72}"></div>
+      </div>
+      <p class="note">ตัดประกาศที่ลงขายนานเกินกำหนดออก เพื่อไม่ให้เตือนของที่ขายไปแล้ว (League ใหม่มักใช้ 72 ชม.)</p>
+    </div>
+
+    <div class="card setcard">
+      <h3>${svg('bell')} ช่องทางแจ้งเตือน</h3>
+      <div class="switchline">
+        <div><p>แจ้งเตือนบนคอม (Windows)</p><small>เด้ง toast มุมขวาล่าง คลิกแล้วเปิดหน้า trade</small></div>
+        <button class="switch ${s.toast?'on':''}" id="sToast"><i></i></button>
+      </div>
+      <div class="field"><label>หัวข้อ ntfy (สำหรับมือถือ)</label>
+        <input class="input" id="sNtfy" placeholder="เช่น poe2price-a1b2c3" value="${esc(s.ntfy_topic||'')}"></div>
+      <div class="row wrap">
+        <button class="btn sm" id="testToast">ทดสอบ toast</button>
+        <button class="btn sm" id="testNtfy">ทดสอบ ntfy</button>
+        <span class="tiny muted">มือถือ: ติดตั้งแอป ntfy แล้ว Subscribe หัวข้อเดียวกัน</span>
+      </div>
+    </div>
+
+    <div class="card setcard">
+      <h3>${svg('chart')} อัตราแลกเปลี่ยน (ใช้แปลงสกุล)</h3>
+      <p class="note" style="margin-top:-4px">ใส่ค่าเป็นจำนวน Exalted Orb ต่อ 1 หน่วย เพื่อให้เทียบราคาที่ลงขายต่างสกุลได้ (เว้นว่าง = เทียบเฉพาะสกุลเดียวกัน)</p>
+      ${rateList.map(c=>`<div class="rate-row"><span>1 ${esc(c.name)}</span>
+        <input class="input ratein" data-cur="${c.id}" type="number" step="any" min="0" placeholder="Exalted" value="${rates[c.id]!=null?esc(rates[c.id]):''}"></div>`).join('')}
+      <div class="switchline" style="padding-top:10px">
+        <div><p>อัปเดตอัตราอัตโนมัติ</p><small>ดึงจาก poe2db ทุก 6 ชม. ${d.rates_at?'• ล่าสุด '+relTime(d.rates_at):''}</small></div>
+        <button class="switch ${d.rates_auto!==false?'on':''}" id="sAutoRates"><i></i></button>
+      </div>
+      <button class="btn sm" id="refreshRates">ดึงอัตราล่าสุดเดี๋ยวนี้</button>
+      ${rates.divine?`<p class="note">อ้างอิงล่าสุด: 1 Divine ≈ ${fmt(rates.divine)} Exalted${rates.chaos?' • 1 Chaos ≈ '+fmt(rates.chaos)+' Exalted':''}</p>`:''}
+    </div>
+
+    <div class="card setcard">
+      <h3>${svg('add')} ติดตั้งเป็นแอปบนมือถือ</h3>
+      <p class="note" style="margin-top:-4px"><b>iPhone / iPad (Safari):</b> เปิดหน้านี้ใน Safari → แตะปุ่มแชร์ ⤴ → “เพิ่มไปที่หน้าจอโฮม” → เปิดจากไอคอน จะเต็มจอเหมือนแอป<br>
+      <b>Android (Chrome):</b> เมนู ⋮ → “ติดตั้งแอป” หรือ “เพิ่มไปที่หน้าจอโฮม”</p>
+      <p class="note">การแจ้งเตือนบน iPhone ใช้แอป ntfy (Subscribe หัวข้อในช่องด้านบน) • ต้องเปิดคอมที่รันแอปไว้เสมอ</p>
+    </div>
+
+    <div class="card setcard">
+      <h3>${svg('dash')} ข้อมูลแอป</h3>
+      <div class="row wrap" style="gap:8px;margin-bottom:10px">
+        <span class="tag">${S.data.watches.length} รายการ</span>
+        <span class="tag dim">${S.data.alerts.length} แจ้งเตือน</span>
+        <span class="tag dim">ไอเทม ${d.items_at?relTime(d.items_at):'—'}</span>
+      </div>
+      <div class="row wrap">
+        <a class="btn sm" href="/api/export" download="poe2-price-watch-backup.json">ดาวน์โหลดข้อมูลสำรอง</a>
+        <button class="btn sm ghost" id="checkAll">ตรวจทุกรายการตอนนี้</button>
+      </div>
+      <p class="note">เซิร์ฟเวอร์: พอร์ต ${s.port} • เปิดในวง Wi-Fi เดียวกันได้ด้วย IP ของคอมนี้<br>ข้อมูลทั้งหมดเก็บในเครื่องคุณ ไม่มีบัญชีหรือคลาวด์</p>
+      ${d.public_url?`<div class="field" style="margin-top:6px"><label>ลิงก์สาธารณะ (เปิดได้ทุกที่)</label>
+        <a href="${esc(d.public_url)}" target="_blank" rel="noopener" style="word-break:break-all;display:block;margin:4px 0 6px">${esc(d.public_url)}</a>
+        <small class="tiny muted">ลิงก์นี้เปลี่ยนทุกครั้งที่รีสตาร์ทคอมหรือ tunnel หลุด — กลับมาดูในหน้านี้ได้เสมอ</small></div>`:''}
+    </div>
+    <button class="btn primary block" id="saveSettings">บันทึกการตั้งค่า</button>`;
+
+  let toastOn=!!s.toast;
+  $('#sToast').onclick=()=>{toastOn=!toastOn;$('#sToast').classList.toggle('on',toastOn)};
+  let autoRates=d.rates_auto!==false;
+  $('#sAutoRates').onclick=()=>{autoRates=!autoRates;$('#sAutoRates').classList.toggle('on',autoRates)};
+  $('#refreshRates').onclick=async(ev)=>{
+    ev.currentTarget.disabled=true;
+    try{ const r=await api('/api/rates/refresh',{method:'POST',body:'{}'}); toastMsg('อัปเดตอัตราแล้ว'); await load(true); }
+    catch(e){ toastMsg('ดึงอัตราไม่สำเร็จ'); ev.currentTarget.disabled=false; }
+  };
+  $('#testToast').onclick=async()=>{
+    const r=await api('/api/test-toast',{method:'POST',body:'{}'});
+    toastMsg(r.ok?'ส่ง toast แล้ว — เช็กมุมขวาล่าง':'ส่งไม่สำเร็จ');
+  };
+  $('#testNtfy').onclick=async()=>{
+    const topic=$('#sNtfy').value.trim();
+    await api('/api/settings',{method:'POST',body:JSON.stringify({ntfy_topic:topic})});
+    const r=await api('/api/test-ntfy',{method:'POST',body:'{}'});
+    toastMsg(r.ok?'ส่งแล้ว — เช็กแอป ntfy บนมือถือ':(r.topic?'ส่งไม่สำเร็จ':'ยังไม่ได้ใส่หัวข้อ ntfy'));
+  };
+  $('#checkAll').onclick=async()=>{await api('/api/check-now',{method:'POST',body:'{}'});toastMsg('เริ่มตรวจทุกรายการแล้ว')};
+  $('#saveSettings').onclick=async()=>{
+    const rates={};
+    document.querySelectorAll('.ratein').forEach(i=>{ if(i.value!=='') rates[i.dataset.cur]=i.value; });
+    try{
+      await api('/api/settings',{method:'POST',body:JSON.stringify({
+        league:$('#sLeague').value, default_interval:Number($('#sInterval').value),
+        max_age_hours:Number($('#sAge').value), toast:toastOn,
+        ntfy_topic:$('#sNtfy').value.trim(), rates, rates_auto:autoRates
+      })});
+      toastMsg('บันทึกการตั้งค่าแล้ว'); await load(true);
+    }catch(e){ toastMsg(e.message); }
+  };
+}
+function svg(name){return `<svg viewBox="0 0 24 24">${ICONS[name]||''}</svg>`}
+
+/* ---------------- boot ---------------- */
+$('#refreshBtn').onclick=async(ev)=>{
+  ev.currentTarget.querySelector('svg').classList.add('spin');
+  await load(true);
+  ev.currentTarget.querySelector('svg').classList.remove('spin');
+  toastMsg('อัปเดตแล้ว');
+};
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(true); });
+bootCloud();
+</script>
+</body>
+</html>
