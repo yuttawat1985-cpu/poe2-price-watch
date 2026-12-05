@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The scheduled poller runs as its own account.
+    function isPoller() {
+      return signedIn() && request.auth.uid == 'POLLER_UID_HERE';
+    }
+
+    match /users/{uid} {
+      allow read, write: if isPoller() || (signedIn() && request.auth.uid == uid);
+    }
+
+    match /watches/{id} {
+      allow read: if isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isPoller() || (signedIn() && request.resource.data.uid == request.auth.uid);
+      allow update, delete: if isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    match /alerts/{id} {
+      allow read: if isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isPoller() || (signedIn() && request.resource.data.uid == request.auth.uid);
+      allow update, delete: if isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    match /meta/{doc} {
+      allow read: if signedIn();
+      allow write: if isPoller();
+    }
+  }
+}
