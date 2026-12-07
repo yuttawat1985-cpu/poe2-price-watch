@@ -6,7 +6,9 @@
 (function () {
   const CFG = window.FIREBASE_CONFIG || {};
   const configured = !!(CFG.apiKey && CFG.projectId);
-  let auth = null, db = null, UID = null, unsubs = [];
+  /* The single site administrator. Everyone else only manages their own data. */
+  const ADMIN_UID = '84SLEUmDCWcBsFIk15u50etoexh2';
+  let auth = null, db = null, UID = null, EMAIL = null, unsubs = [];
   let booted = false;
 
   const cache = { watches: [], alerts: [], user: {}, rates: {}, meta: {} };
@@ -135,7 +137,10 @@
       last_call: (cache.meta.status && cache.meta.status.last_call) || null,
       rate_wait_until: null,
       server_time: nowIso(),
-      public_url: location.origin + location.pathname
+      public_url: location.origin + location.pathname,
+      is_admin: UID === ADMIN_UID,
+      email: EMAIL || '',
+      uid: UID || ''
     };
   }
 
@@ -285,6 +290,60 @@
         } catch (e) { return { ok: false, topic }; }
       }
 
+      /* ---------------- admin (single owner account) ---------------- */
+      case '/api/admin/overview': {
+        if (UID !== ADMIN_UID) return { admin: false };
+        const usersSnap = await col('users').get();
+        const watchSnap = await col('watches').get();
+        const alertSnap = await col('alerts').get();
+        const counts = {}, alertCounts = {};
+        watchSnap.docs.forEach(d => { const uid = (d.data() || {}).uid; if (uid) counts[uid] = (counts[uid] || 0) + 1; });
+        alertSnap.docs.forEach(d => { const uid = (d.data() || {}).uid; if (uid) alertCounts[uid] = (alertCounts[uid] || 0) + 1; });
+        const map = {};
+        usersSnap.docs.forEach(d => {
+          let u = {};
+          try { u = JSON.parse((d.data() || {}).data || '{}'); } catch (e) { }
+          map[d.id] = {
+            uid: d.id, email: u.email || '', league: u.league || '',
+            created: u.created || '', watches: counts[d.id] || 0, alerts: alertCounts[d.id] || 0
+          };
+        });
+        Object.keys(counts).forEach(uid => {
+          if (!map[uid]) map[uid] = { uid, email: '', league: '', created: '', watches: counts[uid], alerts: alertCounts[uid] || 0 };
+        });
+        const users = Object.values(map).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+        return {
+          admin: true, users,
+          totals: { users: users.length, watches: watchSnap.size, alerts: alertSnap.size }
+        };
+      }
+
+      case '/api/admin/check-all': {
+        if (UID !== ADMIN_UID) return { ok: false };
+        const all = await col('watches').get();
+        await Promise.all(all.docs.map(d => {
+          let w = {};
+          try { w = JSON.parse((d.data() || {}).data || '{}'); } catch (e) { }
+          w.next_check = 0;
+          return d.ref.set({ uid: (d.data() || {}).uid || '', data: JSON.stringify(w) });
+        }));
+        return { ok: true, count: all.size };
+      }
+
+      case '/api/admin/delete-user': {
+        if (UID !== ADMIN_UID) return { ok: false };
+        const target = (body.uid || '').trim();
+        if (!target || target === UID) return { ok: false, error: 'invalid target' };
+        const [w, a] = await Promise.all([
+          col('watches').where('uid', '==', target).get(),
+          col('alerts').where('uid', '==', target).get()
+        ]);
+        await Promise.all(w.docs.map(d => d.ref.delete())
+          .concat(a.docs.map(d => d.ref.delete()))
+          .concat([col('users').doc(target).delete()]));
+        return { ok: true, removed: w.size + a.size };
+      }
+
       default:
         return {};
     }
@@ -340,6 +399,21 @@
   }
 
   /* ---------------- boot ---------------- */
+  async function ensureUserDoc(user) {
+    try {
+      const ref = db.collection('users').doc(user.uid);
+      const snap = await ref.get();
+      let u = {};
+      if (snap.exists) {
+        try { u = JSON.parse(snap.data().data || '{}'); } catch (e) { u = {}; }
+      }
+      let changed = !snap.exists;
+      if (!u.created) { u.created = nowIso(); changed = true; }
+      if (user.email && u.email !== user.email) { u.email = user.email; changed = true; }
+      if (changed) await ref.set({ uid: user.uid, data: JSON.stringify(u) });
+    } catch (e) { }
+  }
+
   async function bootCloud() {
     if (!configured) {
       gate(true, 'ยังไม่ได้ใส่ค่า Firebase — เปิดไฟล์ firebase-config.js แล้วใส่ค่าจาก Firebase Console');
@@ -356,14 +430,17 @@
     auth.onAuthStateChanged(async user => {
       if (!user) {
         UID = null;
+        EMAIL = null;
         unsubs.forEach(f => { try { f(); } catch (e) { } });
         unsubs = [];
         gate(true);
         return;
       }
       UID = user.uid;
+      EMAIL = user.email || '';
       gate(false);
-      accountChip(user.email || '');
+      accountChip(EMAIL);
+      ensureUserDoc(user);
       if (!booted) {
         booted = true;
         await load(true);
