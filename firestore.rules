@@ -8,7 +8,7 @@ service cloud.firestore {
 
     // The scheduled poller runs as its own account.
     function isPoller() {
-      return signedIn() && request.auth.uid == '2QvkH3ChdVQXbLDs0NQcdP750N52';
+      return signedIn() && request.auth.uid == 'POLLER_UID_HERE';
     }
 
     // The single site administrator (set to the owner's Firebase UID).
