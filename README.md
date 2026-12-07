@@ -1,4 +1,4 @@
-# PoE2 Price Watch
+# poe2-price-watch
 
 เว็บแจ้งเตือนราคาไอเทม Path of Exile 2 จาก trade ทางการ — ทำงานบนคลาวด์ทั้งหมด ไม่ต้องเปิดคอมทิ้งไว้
 
