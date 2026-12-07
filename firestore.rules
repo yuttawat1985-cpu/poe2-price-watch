@@ -8,28 +8,34 @@ service cloud.firestore {
 
     // The scheduled poller runs as its own account.
     function isPoller() {
-      return signedIn() && request.auth.uid == 'POLLER_UID_HERE';
+      return signedIn() && request.auth.uid == '2QvkH3ChdVQXbLDs0NQcdP750N52';
+    }
+
+    // The single site administrator (set to the owner's Firebase UID).
+    function isAdmin() {
+      return signedIn() && request.auth.uid == 'ADMIN_UID_HERE';
     }
 
     match /users/{uid} {
-      allow read, write: if isPoller() || (signedIn() && request.auth.uid == uid);
+      allow read: if isAdmin() || isPoller() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin() || isPoller() || (signedIn() && request.auth.uid == uid);
     }
 
     match /watches/{id} {
-      allow read: if isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if isPoller() || (signedIn() && request.resource.data.uid == request.auth.uid);
-      allow update, delete: if isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin() || isPoller() || (signedIn() && request.resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin() || isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     match /alerts/{id} {
-      allow read: if isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if isPoller() || (signedIn() && request.resource.data.uid == request.auth.uid);
-      allow update, delete: if isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin() || isPoller() || (signedIn() && request.resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin() || isPoller() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     match /meta/{doc} {
       allow read: if signedIn();
-      allow write: if isPoller();
+      allow write: if isAdmin() || isPoller();
     }
   }
 }
