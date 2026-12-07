@@ -1,0 +1,40 @@
+name: update-data
+
+on:
+  schedule:
+    # Every day 04:17 UTC (11:17 Bangkok). A new league's items/mods are picked up here.
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh item and mod data
+        run: python update_data.py
+
+      - name: Commit changed data
+        run: |
+          git config user.name "poe2-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "data: refresh items and mods"
+            git push
+          fi
