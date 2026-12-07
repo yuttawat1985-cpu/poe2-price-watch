@@ -1,6 +1,6 @@
 {
- "name": "PoE2 Price Watch",
- "short_name": "PoE2 Watch",
+ "name": "poe2-price-watch",
+ "short_name": "poe2-price-watch",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
