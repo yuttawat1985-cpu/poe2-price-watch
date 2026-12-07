@@ -394,6 +394,7 @@ function render(){
   else if(v==='history') renderHistory();
   else if(v==='alerts') renderAlerts();
   else if(v==='settings') renderSettings();
+  else if(v==='admin') renderAdmin();
   window.scrollTo({top:0,behavior:'instant'});
 }
 
@@ -405,6 +406,7 @@ function renderTabs(){
     ['alerts','แจ้งเตือน',ICONS.bell],
     ['settings','ตั้งค่า',ICONS.gear]
   ];
+  if(S.data.is_admin) tabs.push(['admin','ผู้ดูแล',ICONS.gear]);
   const unread=S.data.unread||0;
   $('#tabs').innerHTML=tabs.map(([id,label,ic])=>
     `<button data-nav="${id}" class="${S.view===id||(S.view==='edit'&&id==='edit')?'on':''}">
@@ -958,6 +960,66 @@ function renderAlerts(){
 }
 
 /* ---------------- settings ---------------- */
+function renderAdmin(){
+  const d=S.data;
+  $('#app').innerHTML=`<h2 class="page">ผู้ดูแลระบบ<span>เฉพาะ ${esc(d.email||'บัญชีเจ้าของ')}</span></h2>
+    <div class="card">
+      <h3>${svg('gear')} จัดการเว็บ</h3>
+      <div class="row wrap">
+        <button class="btn sm" id="adminCheckAll">ตรวจราคาทั้งหมดเดี๋ยวนี้</button>
+        <button class="btn sm ghost" id="adminUsers">โหลดรายชื่อผู้ใช้</button>
+      </div>
+      <p class="note">ข้อมูลไอเทมและ mod อัปเดตอัตโนมัติทุกวันจาก trade ทางการ — เมื่อมีลีกใหม่ ระบบจะดึงไอเทม/mod ชุดใหม่ให้เอง</p>
+      <div class="row wrap" style="gap:8px">
+        <span class="tag">ไอเทม ${d.items_at?relTime(d.items_at):'—'}</span>
+        <span class="tag dim">mod ${d.mods_at?relTime(d.mods_at):'—'}</span>
+      </div>
+    </div>
+    <div id="adminUsers"></div>`;
+  $('#adminCheckAll').onclick=async(ev)=>{
+    ev.currentTarget.disabled=true;
+    try{ const r=await api('/api/admin/check-all',{method:'POST',body:'{}'}); toastMsg('ตั้งคิวตรวจ '+r.count+' รายการแล้ว'); }
+    catch(e){ toastMsg(e.message); }
+    ev.currentTarget.disabled=false;
+  };
+  $('#adminUsers').onclick=adminLoadUsers;
+  adminLoadUsers();
+}
+
+async function adminLoadUsers(){
+  const box=$('#adminUsers');
+  if(!box) return;
+  box.innerHTML='<div class="card"><p class="muted">กำลังโหลดรายชื่อผู้ใช้…</p></div>';
+  try{
+    const r=await api('/api/admin/overview',{method:'POST',body:'{}'});
+    if(!r.admin){ box.innerHTML='<div class="card"><p class="muted">บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล</p></div>'; return; }
+    box.innerHTML=`<div class="card">
+      <h3>ผู้ใช้ทั้งหมด ${r.totals.users} บัญชี</h3>
+      <div class="row wrap" style="gap:8px;margin-bottom:10px">
+        <span class="tag">${r.totals.users} ผู้ใช้</span>
+        <span class="tag dim">${r.totals.watches} รายการเฝ้าราคา</span>
+        <span class="tag dim">${r.totals.alerts} แจ้งเตือน</span>
+      </div>
+      ${r.users.map(u=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)">
+        <div style="min-width:0">
+          <b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.email||u.uid)}</b>
+          <small class="muted">${u.watches} รายการ • ${u.alerts} แจ้งเตือน${u.created?' • สมัคร '+relTime(u.created):''}</small>
+        </div>
+        ${u.uid===d.uid?'<span class="tag">คุณ</span>':`<button class="btn sm ghost" data-del-user="${esc(u.uid)}">ลบข้อมูล</button>`}
+      </div>`).join('')||'<p class="muted" style="border-top:1px solid var(--line);padding-top:10px">ยังไม่มีผู้ใช้อื่น</p>'}
+      <p class="note">ลบข้อมูล = ลบรายการเฝ้าราคาและประวัติแจ้งเตือนของผู้ใช้คนนั้นทั้งหมด (บัญชี Google ยังอยู่)</p>
+    </div>`;
+    box.querySelectorAll('[data-del-user]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('ลบข้อมูลทั้งหมดของผู้ใช้นี้? กู้คืนไม่ได้')) return;
+      b.disabled=true;
+      try{ await api('/api/admin/delete-user',{method:'POST',body:JSON.stringify({uid:b.dataset.delUser})}); toastMsg('ลบข้อมูลแล้ว'); adminLoadUsers(); }
+      catch(e){ toastMsg(e.message); b.disabled=false; }
+    });
+  }catch(e){
+    box.innerHTML=`<div class="card"><p class="muted">โหลดไม่สำเร็จ: ${esc(e.message)}</p></div>`;
+  }
+}
+
 function renderSettings(){
   const s=S.data.settings, d=S.data;
   const rates=d.rates||{};
@@ -1008,7 +1070,7 @@ function renderSettings(){
       <h3>${svg('add')} ติดตั้งเป็นแอปบนมือถือ</h3>
       <p class="note" style="margin-top:-4px"><b>iPhone / iPad (Safari):</b> เปิดหน้านี้ใน Safari → แตะปุ่มแชร์ ⤴ → “เพิ่มไปที่หน้าจอโฮม” → เปิดจากไอคอน จะเต็มจอเหมือนแอป<br>
       <b>Android (Chrome):</b> เมนู ⋮ → “ติดตั้งแอป” หรือ “เพิ่มไปที่หน้าจอโฮม”</p>
-      <p class="note">การแจ้งเตือนบน iPhone ใช้แอป ntfy (Subscribe หัวข้อในช่องด้านบน) • ต้องเปิดคอมที่รันแอปไว้เสมอ</p>
+      <p class="note">การแจ้งเตือนบน iPhone ใช้แอป ntfy (Subscribe หัวข้อในช่องด้านบน) • ไม่ต้องเปิดคอมทิ้งไว้</p>
     </div>
 
     <div class="card setcard">
@@ -1022,7 +1084,7 @@ function renderSettings(){
         <a class="btn sm" href="/api/export" download="poe2-price-watch-backup.json">ดาวน์โหลดข้อมูลสำรอง</a>
         <button class="btn sm ghost" id="checkAll">ตรวจทุกรายการตอนนี้</button>
       </div>
-      <p class="note">เซิร์ฟเวอร์: พอร์ต ${s.port} • เปิดในวง Wi-Fi เดียวกันได้ด้วย IP ของคอมนี้<br>ข้อมูลทั้งหมดเก็บในเครื่องคุณ ไม่มีบัญชีหรือคลาวด์</p>
+      <p class="note">ข้อมูลแยกตามบัญชี Google • ซิงก์ผ่านคลาวด์ ใช้ได้จากทุกอุปกรณ์ ไม่ต้องเปิดคอมทิ้งไว้</p>
       ${d.public_url?`<div class="field" style="margin-top:6px"><label>ลิงก์สาธารณะ (เปิดได้ทุกที่)</label>
         <a href="${esc(d.public_url)}" target="_blank" rel="noopener" style="word-break:break-all;display:block;margin:4px 0 6px">${esc(d.public_url)}</a>
         <small class="tiny muted">ลิงก์นี้เปลี่ยนทุกครั้งที่รีสตาร์ทคอมหรือ tunnel หลุด — กลับมาดูในหน้านี้ได้เสมอ</small></div>`:''}
