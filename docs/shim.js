@@ -1,5 +1,5 @@
 ﻿/* ============================================================
-   PoE2 Price Watch — cloud layer (Firebase Auth + Firestore)
+   poe2-price-watch - cloud layer (Firebase Auth + Firestore)
    Replaces the old local HTTP API with the same endpoint shapes,
    so the existing UI code keeps working unchanged.
    ============================================================ */
@@ -36,7 +36,7 @@
         '<div style="width:52px;height:52px;margin:0 auto 14px;border-radius:14px;display:grid;' +
         'place-items:center;background:radial-gradient(circle at 30% 20%,#3b2f1b,#17130d 70%);' +
         'border:1px solid #4a3f2b;color:#efd39a;font-weight:800">P2</div>' +
-        '<h2 style="margin:0 0 6px;font-size:18px;color:#ece5d6">PoE2 Price Watch</h2>' +
+        '<h2 style="margin:0 0 6px;font-size:18px;color:#ece5d6">poe2-price-watch</h2>' +
         '<p style="margin:0 0 18px;font-size:12.5px;line-height:1.6;color:#9d9381">' +
         'เข้าสู่ระบบด้วยบัญชี Google เพื่อเก็บรายการเฝ้าราคาและแจ้งเตือนของคุณแยกจากคนอื่น</p>' +
         '<button id="gateBtn" style="width:100%;padding:13px 16px;border-radius:12px;border:1px solid #c9a45f;' +
@@ -283,8 +283,8 @@
         try {
           const r = await fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
             method: 'POST',
-            headers: { 'Title': 'PoE2 Price Watch', 'Tags': 'moneybag' },
-            body: 'ทดสอบแจ้งเตือนจาก PoE2 Price Watch'
+            headers: { 'Title': 'poe2-price-watch', 'Tags': 'moneybag' },
+            body: 'ทดสอบแจ้งเตือนจาก poe2-price-watch'
           });
           return { ok: r.ok, topic };
         } catch (e) { return { ok: false, topic }; }
